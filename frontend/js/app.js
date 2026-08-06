@@ -165,6 +165,170 @@
         }
     }
 
+    function populateSelect(select, values, optional = false) {
+        select.innerHTML = "";
+
+        if (optional) {
+            const option = document.createElement("option");
+            option.value = "";
+            option.textContent = "Not applicable";
+            select.appendChild(option);
+        }
+
+        values.forEach(value => {
+            const option = document.createElement("option");
+            option.value = value;
+            option.textContent = value;
+            select.appendChild(option);
+        });
+    }
+
+    function uniqueValues(rows, field) {
+        return [...new Set(
+            rows
+                .map(r => r[field])
+                .filter(v => v !== null && v !== "")
+        )].sort();
+    }
+
+    function populateMappedSelect(select, rows, codeField, labelField) {
+        select.innerHTML = "";
+
+        rows.forEach((row) => {
+            const code = row[codeField];
+            const label = row[labelField];
+
+            const option = document.createElement("option");
+
+            option.value = code;
+
+            option.textContent = `${code} - ${label}`;
+
+            select.appendChild(option);
+        });
+    }
+
+    async function loadPredictionOptions() {
+        const [data, lookupData] = await Promise.all([
+            ApiClient.getDashboard(),
+            ApiClient.getLookupData()
+        ]);
+
+        const accidents = data.accidents || [];
+
+        populateSelect(
+            document.getElementById("accident_road_condition"),
+            uniqueValues(accidents, "accident_road_condition")
+        );
+
+        populateSelect(
+            document.getElementById("accident_lighting"),
+            uniqueValues(accidents, "accident_lighting")
+        );
+        populateSelect(
+            document.getElementById("accident_road_width"),
+            uniqueValues(accidents, "accident_road_width")
+        );
+        populateMappedSelect(
+            document.getElementById("accident_hour"),
+            lookupData.hours || [],
+            "accident_time_code",
+            "accidents_time"
+        );
+
+        populateMappedSelect(
+            document.getElementById("accident_type"),
+            lookupData.accident_types || [],
+            "accidents_type_id",
+            "accidents_type"
+        );
+
+        populateMappedSelect(
+            document.getElementById("accident_city"),
+            lookupData.cities || [],
+            "city_id",
+            "city_name"
+        );
+        populateSelect(
+            document.getElementById("accident_road_sign"),
+            uniqueValues(accidents, "accident_road_sign")
+        );
+        populateSelect(
+            document.getElementById("accident_day_type"),
+            uniqueValues(accidents, "accident_day_type")
+        );
+        populateSelect(
+            document.getElementById("accident_road_type"),
+            uniqueValues(accidents, "accident_road_type")
+        );
+        populateSelect(
+            document.getElementById("accident_weather"),
+            uniqueValues(accidents, "accident_weather")
+        );
+        populateSelect(
+            document.getElementById("accident_road_surface"),
+            uniqueValues(accidents, "accident_road_surface")
+        );
+        populateSelect(
+            document.getElementById("accident_speed_limit"),
+            uniqueValues(accidents, "accident_speed_limit")
+        );
+        populateSelect(
+            document.getElementById("accident_police_unit"),
+            uniqueValues(accidents, "accident_police_unit")
+        );
+        populateSelect(
+            document.getElementById("accident_day_night"),
+            uniqueValues(accidents, "accident_day_night")
+        );
+        populateSelect(
+            document.getElementById("accident_day_of_week"),
+            uniqueValues(accidents, "accident_day_of_week")
+        );
+        populateSelect(
+            document.getElementById("accident_month"),
+            uniqueValues(accidents, "accident_month")
+        );
+        populateSelect(
+            document.getElementById("accident_multi_lane_road"),
+            uniqueValues(accidents, "accident_multi_lane_road")
+        );
+        populateSelect(
+            document.getElementById("accident_single_lane_road"),
+            uniqueValues(accidents, "accident_single_lane_road")
+        );
+        populateSelect(
+            document.getElementById("accident_object_type"),
+            uniqueValues(data.object_accidents, "accident_object_type"),
+            true
+        );
+        populateSelect(
+            document.getElementById("accident_object_distance"),
+            uniqueValues(data.object_accidents, "accident_object_distance"),
+            true
+        );
+        populateSelect(
+            document.getElementById("accident_did_not_cross"),
+            uniqueValues(data.pedestrian_accidents, "accident_did_not_cross"),
+            true
+        );
+        populateSelect(
+            document.getElementById("accident_crossing_location"),
+            uniqueValues(data.pedestrian_accidents, "accident_crossing_location"),
+            true
+        );
+        populateSelect(
+            document.getElementById("accident_crossing_direction"),
+            uniqueValues(data.pedestrian_accidents, "accident_crossing_direction"),
+            true
+        );
+        populateSelect(
+            document.getElementById("accident_crossing_type"),
+            uniqueValues(data.pedestrian_accidents, "accident_crossing_type"),
+            true
+        );
+    }
+
     function readPredictForm() {
         const form = new FormData(els.predictForm);
         const optional = [
@@ -210,56 +374,66 @@
 
     async function onPredict(event) {
         event.preventDefault();
+
         showAlert(els.predictStatus, "", "info");
-        els.saveStatus.textContent = "";
+        els.predictResult.hidden = true;
 
         const payload = readPredictForm();
-        showLoading("Running prediction…");
+        const actualSeverity = els.actualSeverity.value;
+
+        if (!actualSeverity) {
+            showAlert(
+                els.predictStatus,
+                "Please select the actual accident severity.",
+                "error"
+            );
+            return;
+        }
+
+        showLoading("Running prediction and saving accident…");
+
         try {
+            // מבצע את החיזוי, אבל עדיין לא מציג אותו
             const result = await ApiClient.predict(payload);
+
+            const predictedSeverity = String(result.prediction)
+                .replace(/[\[\]'"]/g, "")
+                .trim();
+
+            // שומר את התאונה, הנתונים האופציונליים והחיזוי במסד
+            await ApiClient.save({
+                accident: payload,
+                actual_severity: actualSeverity,
+                prediction_result: predictedSeverity,
+                confidence: result.confidence
+            });
+
             lastAccidentPayload = payload;
             lastPrediction = result;
 
-            els.predictResult.hidden = false;
-            els.predLabel.textContent = result.prediction;
+            // מציג את החיזוי רק אחרי שהשמירה הצליחה
+            els.predLabel.textContent = predictedSeverity;
             els.predConfidence.textContent = pct(result.confidence);
-            if (SEVERITIES.includes(result.prediction)) {
-                els.actualSeverity.value = result.prediction;
-            }
-            Charts.confidenceGauge(els.confidenceChart, result.confidence);
-            showAlert(els.predictStatus, "Prediction ready. You can save it below.", "ok");
+
+            Charts.confidenceGauge(
+                els.confidenceChart,
+                result.confidence
+            );
+
+            els.predictResult.hidden = false;
+
+            showAlert(
+                els.predictStatus,
+                "Accident saved successfully. Prediction is ready.",
+                "ok"
+            );
         } catch (err) {
             els.predictResult.hidden = true;
-            showAlert(els.predictStatus, err.message, "error");
-        } finally {
-            hideLoading();
-        }
-    }
-
-    async function onSave() {
-        if (!lastAccidentPayload || !lastPrediction) {
-            els.saveStatus.textContent = "Run a prediction first.";
-            return;
-        }
-        const actual = els.actualSeverity.value;
-        if (!SEVERITIES.includes(actual)) {
-            els.saveStatus.textContent = "Pick a valid Hebrew severity.";
-            return;
-        }
-
-        showLoading("Saving prediction…");
-        try {
-            const saved = await ApiClient.save({
-                accident: lastAccidentPayload,
-                actual_severity: actual,
-                prediction_result: lastPrediction.prediction,
-                confidence: lastPrediction.confidence,
-            });
-            els.saveStatus.textContent = `Saved prediction #${saved.prediction_id}`;
-            showAlert(els.predictStatus, "Prediction saved to history.", "ok");
-        } catch (err) {
-            els.saveStatus.textContent = err.message;
-            showAlert(els.predictStatus, err.message, "error");
+            showAlert(
+                els.predictStatus,
+                err.message,
+                "error"
+            );
         } finally {
             hideLoading();
         }
@@ -296,7 +470,11 @@
             els.historyTableBody.innerHTML = rows
                 .map(
                     (row) => `
-                <tr>
+                <tr class="${
+                    row.predicted_severity === row.actual_severity
+                        ? "prediction-correct"
+                        : "prediction-wrong"
+                }">
                     <td>${row.prediction_id}</td>
                     <td>${row.accident_id}</td>
                     <td>${row.predicted_severity}</td>
@@ -379,7 +557,6 @@
 
         els.trainBtn.addEventListener("click", trainModel);
         els.predictForm.addEventListener("submit", onPredict);
-        els.saveBtn.addEventListener("click", onSave);
         els.refreshStatsBtn.addEventListener("click", loadStatistics);
         els.refreshVizBtn.addEventListener("click", loadVisualizations);
     }
@@ -387,4 +564,5 @@
     bindEvents();
     hideLoading();
     checkHealth();
+    loadPredictionOptions();
 })();

@@ -1135,3 +1135,11 @@ tr:hover td {
 .heatmap-table thead th:first-child {
     z-index: 4;
 }
+
+.prediction-correct {
+    background-color: #65d880;
+}
+
+.prediction-wrong {
+    background-color: #ea4856;
+}

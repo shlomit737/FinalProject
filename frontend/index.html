@@ -110,75 +110,75 @@
             </div>
             <div class="input-group">
                 <label for="accident_road_condition">Road Condition</label>
-                <input id="accident_road_condition" name="accident_road_condition" type="text" value="דרך תקינה" required>
+                <select id="accident_road_condition" name="accident_road_condition" required></select>
             </div>
             <div class="input-group">
                 <label for="accident_lighting">Lighting</label>
-                <input id="accident_lighting" name="accident_lighting" type="text" value="יום" required>
+                <select id="accident_lighting" name="accident_lighting" required></select>
             </div>
             <div class="input-group">
                 <label for="accident_road_width">Road Width</label>
-                <input id="accident_road_width" name="accident_road_width" type="text" value="7 מטר" required>
+                <select id="accident_road_width" name="accident_road_width" required></select>
             </div>
             <div class="input-group">
-                <label for="accident_hour">Hour (0–23)</label>
-                <input id="accident_hour" name="accident_hour" type="number" min="0" max="23" value="14" required>
+                <label for="accident_hour">Hour</label>
+                <select id="accident_hour" name="accident_hour" required></select>
             </div>
             <div class="input-group">
                 <label for="accident_type">Accident Type</label>
-                <input id="accident_type" name="accident_type" type="text" value="1" required>
+                <select id="accident_type" name="accident_type" required></select>
             </div>
             <div class="input-group">
                 <label for="accident_city">City Code</label>
-                <input id="accident_city" name="accident_city" type="text" value="5000" required>
+                <select id="accident_city" name="accident_city" required></select>
             </div>
             <div class="input-group">
                 <label for="accident_road_sign">Road Sign</label>
-                <input id="accident_road_sign" name="accident_road_sign" type="text" value="יש סימון" required>
+                <select id="accident_road_sign" name="accident_road_sign" required></select>
             </div>
             <div class="input-group">
                 <label for="accident_day_type">Day Type</label>
-                <input id="accident_day_type" name="accident_day_type" type="text" value="יום חול" required>
+                <select id="accident_day_type" name="accident_day_type" required></select>
             </div>
             <div class="input-group">
                 <label for="accident_road_type">Road Type</label>
-                <input id="accident_road_type" name="accident_road_type" type="text" value="עירונית" required>
+                <select id="accident_road_type" name="accident_road_type" required></select>
             </div>
             <div class="input-group">
                 <label for="accident_weather">Weather</label>
-                <input id="accident_weather" name="accident_weather" type="text" value="בהיר" required>
+                <select id="accident_weather" name="accident_weather" required></select>
             </div>
             <div class="input-group">
                 <label for="accident_road_surface">Road Surface</label>
-                <input id="accident_road_surface" name="accident_road_surface" type="text" value="יבש" required>
+                <select id="accident_road_surface" name="accident_road_surface" required></select>
             </div>
             <div class="input-group">
                 <label for="accident_speed_limit">Speed Limit</label>
-                <input id="accident_speed_limit" name="accident_speed_limit" type="number" value="50" required>
+                <select id="accident_speed_limit" name="accident_speed_limit" required></select>
             </div>
             <div class="input-group">
                 <label for="accident_police_unit">Police Unit</label>
-                <input id="accident_police_unit" name="accident_police_unit" type="text" value="תל אביב" required>
+                <select id="accident_police_unit" name="accident_police_unit" required></select>
             </div>
             <div class="input-group">
                 <label for="accident_day_night">Day / Night</label>
-                <input id="accident_day_night" name="accident_day_night" type="text" value="יום" required>
+                <select id="accident_day_night" name="accident_day_night" required></select>
             </div>
             <div class="input-group">
                 <label for="accident_day_of_week">Day of Week</label>
-                <input id="accident_day_of_week" name="accident_day_of_week" type="text" value="א" required>
+                <select id="accident_day_of_week" name="accident_day_of_week" required></select>
             </div>
             <div class="input-group">
                 <label for="accident_month">Month</label>
-                <input id="accident_month" name="accident_month" type="number" min="1" max="12" value="7" required>
+                <select id="accident_month" name="accident_month" required></select>
             </div>
             <div class="input-group">
                 <label for="accident_multi_lane_road">Multi-lane Road</label>
-                <input id="accident_multi_lane_road" name="accident_multi_lane_road" type="text" value="לא" required>
+                <select id="accident_multi_lane_road" name="accident_multi_lane_road" required></select>
             </div>
             <div class="input-group">
                 <label for="accident_single_lane_road">Single-lane Road</label>
-                <input id="accident_single_lane_road" name="accident_single_lane_road" type="text" value="כן" required>
+                <select id="accident_single_lane_road" name="accident_single_lane_road" required></select>
             </div>
             <div class="input-group">
                 <label for="accident_Latitude">Latitude (ITM)</label>
@@ -194,11 +194,11 @@
                 <div class="optional-grid">
                     <div class="input-group">
                         <label for="accident_object_type">Object Type</label>
-                        <input id="accident_object_type" name="accident_object_type" type="text">
+                        <select id="accident_object_type" name="accident_object_type"></select>
                     </div>
                     <div class="input-group">
                         <label for="accident_object_distance">Object Distance</label>
-                        <input id="accident_object_distance" name="accident_object_distance" type="text">
+                        <select id="accident_object_distance" name="accident_object_distance"></select>
                     </div>
                 </div>
             </details>
@@ -208,22 +208,33 @@
                 <div class="optional-grid">
                     <div class="input-group">
                         <label for="accident_did_not_cross">Did Not Cross</label>
-                        <input id="accident_did_not_cross" name="accident_did_not_cross" type="text">
+                        <select id="accident_did_not_cross" name="accident_did_not_cross"></select>
                     </div>
                     <div class="input-group">
                         <label for="accident_crossing_location">Crossing Location</label>
-                        <input id="accident_crossing_location" name="accident_crossing_location" type="text">
+                        <select id="accident_crossing_location" name="accident_crossing_location"></select>
                     </div>
                     <div class="input-group">
                         <label for="accident_crossing_direction">Crossing Direction</label>
-                        <input id="accident_crossing_direction" name="accident_crossing_direction" type="text">
+                        <select id="accident_crossing_direction" name="accident_crossing_direction"></select>
                     </div>
                     <div class="input-group">
                         <label for="accident_crossing_type">Crossing Type</label>
-                        <input id="accident_crossing_type" name="accident_crossing_type" type="text">
+                        <select id="accident_crossing_type" name="accident_crossing_type"></select>
                     </div>
                 </div>
             </details>
+
+            <div class="input-group">
+                <label for="actualSeverity">Actual Severity</label>
+
+                <select id="actualSeverity" name="actualSeverity" required>
+                    <option value="" disabled selected>Select actual severity</option>
+                    <option value="קלה">קלה</option>
+                    <option value="קשה">קשה</option>
+                    <option value="קטלנית">קטלנית</option>
+                </select>
+            </div>
 
             <div class="button-container">
                 <button type="submit" id="predictBtn">Predict Accident</button>
@@ -243,18 +254,7 @@
                 </div>
             </div>
             <div id="confidenceChart" class="chart-box"></div>
-
-            <div class="save-box">
-                <h4>Save prediction</h4>
-                <label for="actualSeverity">Actual severity</label>
-                <select id="actualSeverity">
-                    <option value="קלה">קלה</option>
-                    <option value="קשה">קשה</option>
-                    <option value="קטלנית">קטלנית</option>
-                </select>
-                <button type="button" id="saveBtn" class="main-btn">Save</button>
-                <p id="saveStatus" class="muted"></p>
-            </div>
+            
         </div>
     </section>
 
