@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RoadAI — Accident Severity Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Sora:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+    <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" defer></script>
+    <script src="js/api.js" defer></script>
+    <script src="js/charts.js" defer></script>
+    <script src="js/app.js" defer></script>
+</head>
+<body>
+<header class="topbar">
+    <div class="logo">Road<span>AI</span></div>
+    <nav class="navbar" aria-label="Main">
+        <button type="button" class="nav-link active" data-page="home">Home</button>
+        <button type="button" class="nav-link" data-page="model">Model</button>
+        <button type="button" class="nav-link" data-page="prediction">Prediction</button>
+        <button type="button" class="nav-link" data-page="statistics">Statistics</button>
+        <button type="button" class="nav-link" data-page="visualizations">Visualizations</button>
+        <button type="button" class="nav-link" data-page="about">About</button>
+    </nav>
+    <div class="api-config">
+        <label for="apiBase">API</label>
+        <input id="apiBase" type="text" value="http://127.0.0.1:8000" spellcheck="false">
+        <span id="healthBadge" class="badge badge-muted">checking…</span>
+    </div>
+</header>
+
+<main>
+    <!-- HOME -->
+    <section id="page-home" class="page active">
+        <div class="hero">
+            <p class="small-title">AI TRAFFIC SAFETY SYSTEM</p>
+            <h1>Traffic Accident Prediction</h1>
+            <p class="description">
+                Predict Israeli road-accident severity with CatBoost — train, evaluate,
+                and explore interactive dashboard insights.
+            </p>
+            <div class="cta-row">
+                <button type="button" class="main-btn" data-go="prediction">Start Prediction</button>
+                <button type="button" class="ghost-btn" data-go="model">Model Performance</button>
+            </div>
+        </div>
+
+        <div class="features">
+            <p class="section-label">HOW IT WORKS</p>
+            <h2>Smart Prediction in Three Steps</h2>
+            <div class="feature-cards">
+                <article class="card">
+                    <div class="icon" aria-hidden="true">1</div>
+                    <h3>Train</h3>
+                    <p>Fit CatBoost on historical accident data and review metrics.</p>
+                </article>
+                <article class="card">
+                    <div class="icon" aria-hidden="true">2</div>
+                    <h3>Predict</h3>
+                    <p>Enter road and weather features; get severity + confidence.</p>
+                </article>
+                <article class="card">
+                    <div class="icon" aria-hidden="true">3</div>
+                    <h3>Analyze</h3>
+                    <p>Explore confusion matrix, ROC, importance, and history.</p>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- MODEL -->
+    <section id="page-model" class="page">
+        <div class="page-header">
+            <div>
+                <p class="section-label">MODEL INFORMATION</p>
+                <h2>Performance &amp; Training</h2>
+            </div>
+            <button type="button" id="trainBtn" class="main-btn">Train Model</button>
+        </div>
+        <div id="modelStatus" class="alert" hidden></div>
+        <div id="modelInfoCards" class="metric-grid"></div>
+        <div class="panel">
+            <h3>Classification Report</h3>
+            <pre id="classificationReport" class="report-box">Train the model to see the report.</pre>
+        </div>
+    </section>
+
+    <!-- PREDICTION -->
+    <section id="page-prediction" class="page">
+        <div class="page-header">
+            <div>
+                <p class="section-label">NEW PREDICTION</p>
+                <h2>Enter Accident Features</h2>
+            </div>
+        </div>
+        <div id="predictStatus" class="alert" hidden></div>
+
+        <form id="predictForm" class="prediction-container">
+            <div class="input-group">
+                <label for="accident_id">Accident ID</label>
+                <input id="accident_id" name="accident_id" type="number" required>
+            </div>
+            <div class="input-group">
+                <label for="accident_road_condition">Road Condition</label>
+                <input id="accident_road_condition" name="accident_road_condition" type="text" value="דרך תקינה" required>
+            </div>
+            <div class="input-group">
+                <label for="accident_lighting">Lighting</label>
+                <input id="accident_lighting" name="accident_lighting" type="text" value="יום" required>
+            </div>
+            <div class="input-group">
+                <label for="accident_road_width">Road Width</label>
+                <input id="accident_road_width" name="accident_road_width" type="text" value="7 מטר" required>
+            </div>
+            <div class="input-group">
+                <label for="accident_hour">Hour (0–23)</label>
+                <input id="accident_hour" name="accident_hour" type="number" min="0" max="23" value="14" required>
+            </div>
+            <div class="input-group">
+                <label for="accident_type">Accident Type</label>
+                <input id="accident_type" name="accident_type" type="text" value="1" required>
+            </div>
+            <div class="input-group">
+                <label for="accident_city">City Code</label>
+                <input id="accident_city" name="accident_city" type="text" value="5000" required>
+            </div>
+            <div class="input-group">
+                <label for="accident_road_sign">Road Sign</label>
+                <input id="accident_road_sign" name="accident_road_sign" type="text" value="יש סימון" required>
+            </div>
+            <div class="input-group">
+                <label for="accident_day_type">Day Type</label>
+                <input id="accident_day_type" name="accident_day_type" type="text" value="יום חול" required>
+            </div>
+            <div class="input-group">
+                <label for="accident_road_type">Road Type</label>
+                <input id="accident_road_type" name="accident_road_type" type="text" value="עירונית" required>
+            </div>
+            <div class="input-group">
+                <label for="accident_weather">Weather</label>
+                <input id="accident_weather" name="accident_weather" type="text" value="בהיר" required>
+            </div>
+            <div class="input-group">
+                <label for="accident_road_surface">Road Surface</label>
+                <input id="accident_road_surface" name="accident_road_surface" type="text" value="יבש" required>
+            </div>
+            <div class="input-group">
+                <label for="accident_speed_limit">Speed Limit</label>
+                <input id="accident_speed_limit" name="accident_speed_limit" type="number" value="50" required>
+            </div>
+            <div class="input-group">
+                <label for="accident_police_unit">Police Unit</label>
+                <input id="accident_police_unit" name="accident_police_unit" type="text" value="תל אביב" required>
+            </div>
+            <div class="input-group">
+                <label for="accident_day_night">Day / Night</label>
+                <input id="accident_day_night" name="accident_day_night" type="text" value="יום" required>
+            </div>
+            <div class="input-group">
+                <label for="accident_day_of_week">Day of Week</label>
+                <input id="accident_day_of_week" name="accident_day_of_week" type="text" value="א" required>
+            </div>
+            <div class="input-group">
+                <label for="accident_month">Month</label>
+                <input id="accident_month" name="accident_month" type="number" min="1" max="12" value="7" required>
+            </div>
+            <div class="input-group">
+                <label for="accident_multi_lane_road">Multi-lane Road</label>
+                <input id="accident_multi_lane_road" name="accident_multi_lane_road" type="text" value="לא" required>
+            </div>
+            <div class="input-group">
+                <label for="accident_single_lane_road">Single-lane Road</label>
+                <input id="accident_single_lane_road" name="accident_single_lane_road" type="text" value="כן" required>
+            </div>
+            <div class="input-group">
+                <label for="accident_Latitude">Latitude (ITM)</label>
+                <input id="accident_Latitude" name="accident_Latitude" type="number" step="any" value="670000" required>
+            </div>
+            <div class="input-group">
+                <label for="accident_Longitude">Longitude (ITM)</label>
+                <input id="accident_Longitude" name="accident_Longitude" type="number" step="any" value="180000" required>
+            </div>
+
+            <details class="optional-block">
+                <summary>Object accident fields (optional)</summary>
+                <div class="optional-grid">
+                    <div class="input-group">
+                        <label for="accident_object_type">Object Type</label>
+                        <input id="accident_object_type" name="accident_object_type" type="text">
+                    </div>
+                    <div class="input-group">
+                        <label for="accident_object_distance">Object Distance</label>
+                        <input id="accident_object_distance" name="accident_object_distance" type="text">
+                    </div>
+                </div>
+            </details>
+
+            <details class="optional-block">
+                <summary>Pedestrian fields (optional)</summary>
+                <div class="optional-grid">
+                    <div class="input-group">
+                        <label for="accident_did_not_cross">Did Not Cross</label>
+                        <input id="accident_did_not_cross" name="accident_did_not_cross" type="text">
+                    </div>
+                    <div class="input-group">
+                        <label for="accident_crossing_location">Crossing Location</label>
+                        <input id="accident_crossing_location" name="accident_crossing_location" type="text">
+                    </div>
+                    <div class="input-group">
+                        <label for="accident_crossing_direction">Crossing Direction</label>
+                        <input id="accident_crossing_direction" name="accident_crossing_direction" type="text">
+                    </div>
+                    <div class="input-group">
+                        <label for="accident_crossing_type">Crossing Type</label>
+                        <input id="accident_crossing_type" name="accident_crossing_type" type="text">
+                    </div>
+                </div>
+            </details>
+
+            <div class="button-container">
+                <button type="submit" id="predictBtn">Predict Accident</button>
+            </div>
+        </form>
+
+        <div id="predictResult" class="result-panel" hidden>
+            <h3>Prediction Result</h3>
+            <div class="result-grid">
+                <div class="result-card">
+                    <span class="muted">Predicted severity</span>
+                    <strong id="predLabel">—</strong>
+                </div>
+                <div class="result-card">
+                    <span class="muted">Confidence</span>
+                    <strong id="predConfidence">—</strong>
+                </div>
+            </div>
+            <div id="confidenceChart" class="chart-box"></div>
+
+            <div class="save-box">
+                <h4>Save prediction</h4>
+                <label for="actualSeverity">Actual severity</label>
+                <select id="actualSeverity">
+                    <option value="קלה">קלה</option>
+                    <option value="קשה">קשה</option>
+                    <option value="קטלנית">קטלנית</option>
+                </select>
+                <button type="button" id="saveBtn" class="main-btn">Save</button>
+                <p id="saveStatus" class="muted"></p>
+            </div>
+        </div>
+    </section>
+
+    <!-- STATISTICS -->
+    <section id="page-statistics" class="page">
+        <div class="page-header">
+            <div>
+                <p class="section-label">STATISTICS</p>
+                <h2>History &amp; Distributions</h2>
+            </div>
+            <button type="button" id="refreshStatsBtn" class="ghost-btn">Refresh</button>
+        </div>
+        <div id="statsStatus" class="alert" hidden></div>
+        <div id="classDistChart" class="chart-box"></div>
+        <div class="panel">
+            <h3>Prediction History</h3>
+            <div class="table-wrap">
+                <table id="historyTable">
+                    <thead>
+                    <tr>
+                        <th>Prediction Id</th>
+                        <th>Accident Id</th>
+                        <th>Predicted</th>
+                        <th>Actual</th>
+                        <th>Confidence</th>
+                        <th>Date</th>
+                    </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- VISUALIZATIONS -->
+    <section id="page-visualizations" class="page">
+        <div class="page-header">
+            <div>
+                <p class="section-label">VISUALIZATIONS</p>
+                <h2>Interactive Charts</h2>
+            </div>
+            <button type="button" id="refreshVizBtn" class="ghost-btn">Refresh</button>
+        </div>
+        <div id="vizStatus" class="alert" hidden></div>
+        <div class="charts-grid">
+            <div class="panel">
+                <h3>Confusion Matrix</h3>
+                <div id="cmChart" class="chart-box"></div>
+            </div>
+            <div class="panel">
+                <h3>ROC Curves</h3>
+                <div id="rocChart" class="chart-box"></div>
+            </div>
+            <div class="panel">
+                <h3>Precision / Recall</h3>
+                <div id="prChart" class="chart-box"></div>
+            </div>
+            <div class="panel">
+                <h3>Feature Importance</h3>
+                <div id="fiChart" class="chart-box"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ABOUT -->
+    <section id="page-about" class="page">
+        <div class="about-banner">
+            <div class="about-banner-copy">
+                <p class="section-label">ABOUT</p>
+                <h2>Built for clear, responsible road-risk insights</h2>
+                <p class="about-banner-lead">
+                    RoadAI turns accident features into a severity prediction —
+                    with confidence scores, model metrics, and interactive charts
+                    for evaluation and presentation.
+                </p>
+                <div class="severity-chips">
+                    <span class="chip chip-light"><i></i>קלה · Light</span>
+                    <span class="chip chip-severe"><i></i>קשה · Severe</span>
+                    <span class="chip chip-fatal"><i></i>קטלנית · Fatal</span>
+                </div>
+            </div>
+            <div class="about-banner-panel">
+                <div class="about-brand-mark">Road<span>AI</span></div>
+                <p>CatBoost multiclass · FastAPI · Plotly dashboard</p>
+                <div class="about-banner-metrics">
+                    <div>
+                        <strong>3</strong>
+                        <span>Classes</span>
+                    </div>
+                    <div>
+                        <strong>ML</strong>
+                        <span>Cached model</span>
+                    </div>
+                    <div>
+                        <strong>UI</strong>
+                        <span>6 pages</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="about-timeline panel">
+            <p class="about-card-label">Workflow</p>
+            <h3>From data to decision</h3>
+            <ol class="about-flow">
+                <li>
+                    <span class="flow-num">01</span>
+                    <div>
+                        <strong>Connect</strong>
+                        <p>Check API health on Home</p>
+                    </div>
+                </li>
+                <li>
+                    <span class="flow-num">02</span>
+                    <div>
+                        <strong>Train</strong>
+                        <p>Fit CatBoost and review metrics</p>
+                    </div>
+                </li>
+                <li>
+                    <span class="flow-num">03</span>
+                    <div>
+                        <strong>Predict</strong>
+                        <p>Enter features, see class + confidence</p>
+                    </div>
+                </li>
+                <li>
+                    <span class="flow-num">04</span>
+                    <div>
+                        <strong>Analyze</strong>
+                        <p>Explore history, ROC, and importance</p>
+                    </div>
+                </li>
+            </ol>
+        </div>
+
+        <div class="about-grid">
+            <article class="panel about-card">
+                <div class="about-icon" aria-hidden="true">◇</div>
+                <p class="about-card-label">Stack</p>
+                <h3>Technology</h3>
+                <ul class="about-list">
+                    <li><span>API</span> FastAPI + SQLAlchemy + MySQL</li>
+                    <li><span>ML</span> CatBoost + scikit-learn + PyProj</li>
+                    <li><span>UI</span> Vanilla HTML / CSS / JavaScript</li>
+                    <li><span>Charts</span> Plotly interactive visuals</li>
+                </ul>
+            </article>
+            <article class="panel about-card">
+                <div class="about-icon" aria-hidden="true">▣</div>
+                <p class="about-card-label">Capabilities</p>
+                <h3>What you can do</h3>
+                <ul class="about-list">
+                    <li><span>Input</span> Full feature form for new samples</li>
+                    <li><span>Score</span> Severity + confidence percentage</li>
+                    <li><span>Quality</span> Accuracy, Precision, Recall, AUC</li>
+                    <li><span>Insight</span> CM, ROC, PR, feature importance</li>
+                </ul>
+            </article>
+            <article class="panel about-card">
+                <div class="about-icon" aria-hidden="true">◎</div>
+                <p class="about-card-label">Notes</p>
+                <h3>Before you demo</h3>
+                <ul class="about-list">
+                    <li><span>Labels</span> Use Hebrew severity strings only</li>
+                    <li><span>Coords</span> Latitude / Longitude are ITM-style</li>
+                    <li><span>DB</span> Set MySQL password in <code>config.ini</code></li>
+                    <li><span>Docs</span> Swagger at <code>/docs</code></li>
+                </ul>
+            </article>
+        </div>
+
+                <div class="dashboard-data">
+
+            <h1>Accidents Dashboard</h1>
+
+            <section class="filters">
+                <select id="cityFilter">
+                    <option value="">All Cities</option>
+                </select>
+
+                <select id="severityFilter">
+                    <option value="">All Severities</option>
+                </select>
+
+                <select id="typeFilter">
+                    <option value="">All Accident Types</option>
+                </select>
+            </section>
+
+            <section class="kpi-grid">
+                <div class="kpi-card">
+                    <h3>Total Accidents</h3>
+                    <p id="totalAccidents">0</p>
+                </div>
+
+                <div class="kpi-card">
+                    <h3>Accidents with Pedestrians</h3>
+                    <p id="pedestrianAccidents">0</p>
+                </div>
+
+                <div class="kpi-card">
+                    <h3>Accidents with Objects</h3>
+                    <p id="objectAccidents">0</p>
+                </div>
+            </section>
+        
+
+            <section class="charts-grid">
+                <div class="chart-card">
+                    <h2>Accidents by Day of Week and Time of Day</h2>
+
+                    <div class="heatmap-wrapper">
+                        <div id="heatmapTable"></div>
+                    </div>
+                </div>
+
+                <div class="chart-card">
+                    <h2>Accidents by Type</h2>
+                    <canvas id="typeChart"></canvas>
+                </div>
+
+                <div class="chart-card">
+                    <h2>Accident Severity by Speed Limit</h2>
+                    <canvas id="speedSeverityChart"></canvas>
+                </div>
+
+                <div class="chart-card">
+                    <h2>Accidents by Coordinates</h2>
+                    <div id="accidentsMap"></div>
+                </div>
+            </section>
+        </div>
+
+        <div class="about-footer-strip">
+            <p>
+                Prefer same-origin UI:
+                <a href="http://127.0.0.1:8000/ui/">http://127.0.0.1:8000/ui/</a>
+                · API base
+                <code>http://127.0.0.1:8000</code>
+            </p>
+        </div>
+    </section>
+</main>
+
+<div id="loadingOverlay" class="loading-overlay" hidden>
+    <div class="spinner"></div>
+    <p id="loadingText">Working…</p>
+</div>
+</body>
+</html>
