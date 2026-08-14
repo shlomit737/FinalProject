@@ -6,9 +6,9 @@ The system combines a **FastAPI backend**, **MySQL database**, **CatBoost classi
 
 The prediction model classifies accident severity into three categories:
 
-* `קלה` — Slight
-* `קשה` — Severe
-* `קטלנית` — Fatal
+* `קלה` - Slight
+* `קשה` - Severe
+* `קטלנית` - Fatal
 
 ---
 
