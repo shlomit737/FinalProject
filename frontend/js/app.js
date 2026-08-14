@@ -393,14 +393,14 @@
         showLoading("Running prediction and saving accident…");
 
         try {
-            // מבצע את החיזוי, אבל עדיין לא מציג אותו
+  
             const result = await ApiClient.predict(payload);
 
             const predictedSeverity = String(result.prediction)
                 .replace(/[\[\]'"]/g, "")
                 .trim();
 
-            // שומר את התאונה, הנתונים האופציונליים והחיזוי במסד
+
             await ApiClient.save({
                 accident: payload,
                 actual_severity: actualSeverity,
@@ -411,7 +411,7 @@
             lastAccidentPayload = payload;
             lastPrediction = result;
 
-            // מציג את החיזוי רק אחרי שהשמירה הצליחה
+
             els.predLabel.textContent = predictedSeverity;
             els.predConfidence.textContent = pct(result.confidence);
 

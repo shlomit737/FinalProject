@@ -379,21 +379,9 @@ function createHeatmapTable(data) {
     container.innerHTML = html;
 }
 
-/////
-let accidentTypeMap = {};
+
 let typeChartInstance = null;
 
-async function loadAccidentTypes() {
-    const lookupData = await ApiClient.getLookupData();
-
-    accidentTypeMap = Object.fromEntries(
-        lookupData.accident_types.map((type) => [
-            type.accidents_type_id,
-            type.accidents_type
-        ])
-    );
-}
-////
 
 function createTypeChart(data) {
     const canvas = document.getElementById("typeChart");
@@ -501,6 +489,7 @@ const speedLimitMap = {
     7: "110 קמ״ש",
     8: "מעל 110 קמ״ש"
 };
+
 let speedSeverityChartInstance = null;
 
 function createSpeedSeverityChart(data) {
@@ -661,7 +650,7 @@ function createAccidentsMap(data) {
         }
     ).addTo(accidentsMap);
 
-    // קבוצה שמרכזת סמנים קרובים
+
     const markerCluster = L.markerClusterGroup({
         chunkedLoading: true,
         chunkInterval: 100,
@@ -711,7 +700,7 @@ function createAccidentsMap(data) {
         validCoordinates.push([latitude, longitude]);
     });
 
-    // מוסיפים את כל הקבוצה למפה בפעם אחת
+    
     accidentsMap.addLayer(markerCluster);
 
     setTimeout(() => {

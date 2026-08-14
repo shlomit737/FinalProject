@@ -35,10 +35,11 @@ class Accident(Base):
     accident_Latitude = Column("data_converted.Latitude", Float)
     accident_Longitude = Column("data_converted.Longitude", Float)
 
-    #one to one relationship between pedestrian_Accident, object_Accident and Accident
+    #one to one relationship between pedestrian_Accident, object_Accident, predictions and Accident
     accidents_with_objects = relationship("object_Accident", back_populates="accidents_raw", uselist=False)
     pedestrian_accidents = relationship("pedestrian_Accident", back_populates="accidents_raw", uselist=False)
     predictions = relationship("Prediction", back_populates="accidents_raw", uselist=False)
+    #one to many relationship between accidents_types, cities, hours and Accident
     accidents_types = relationship("AccidentsTypes", back_populates="accidents_raw")
     cities = relationship("Cities", back_populates="accidents_raw")
     hours = relationship("Hours", back_populates="accidents_raw")
